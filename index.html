@@ -733,7 +733,7 @@
 .prod-end { overflow-wrap:anywhere; }
 
 </style>
-<link rel="stylesheet" href="cloud.css">
+<link rel="stylesheet" href="cloud.css?v=settings-20261124">
 </head>
 <body>
 
@@ -750,7 +750,7 @@
   </div>
 </header>
 
-<section class="account-bar" aria-label="Аккаунт и синхронизация">
+<section class="account-bar" aria-label="Аккаунт и синхронизация" hidden>
   <div><strong id="accountIdentity">Без аккаунта</strong><p id="syncStatus" role="status">Сохранено на этом устройстве</p></div>
   <div class="account-buttons"><button type="button" data-open-settings>Настройки</button><button type="button" id="accountOpen">Войти / Зарегистрироваться</button></div>
 </section>
@@ -783,7 +783,8 @@
       <h2 id="welcomeTitle">С чего начнётся твоя косметичка?</h2>
       <p class="welcome-copy">Добавь первое средство. Здесь будут твоя коллекция, законченные продукты и история покупок.</p>
       <div class="welcome-actions"><button type="button" class="primary-action" data-add-product>Добавить средство</button><button type="button" id="welcomeLogin">Уже есть аккаунт? Войти</button></div>
-      <button type="button" class="welcome-table" data-open-settings>Есть таблица? Перенести средства</button>
+      <button type="button" class="welcome-table" data-open-settings>Настройки</button>
+      <p id="welcomeSaveStatus" class="welcome-save-status" hidden></p>
       <details class="collection-help"><summary>Где моя прежняя коллекция?</summary><p>Если уже сохраняла коллекцию в аккаунте — войди. Если вела её без входа, открой сайт на том же устройстве и в том же браузере. После входа её можно перенести в аккаунт. Исходную таблицу можно загрузить в настройках.</p></details>
     </section>
     <div id="analyticsContent" hidden>
@@ -1031,24 +1032,50 @@
     <div class="account-actions"><button type="button" id="productCancel">Отмена</button><button type="submit" class="primary-action">Добавить</button></div>
   </form>
 </dialog>
-<dialog id="dataDialog" class="utility-dialog" aria-labelledby="dataTitle">
-  <h2 id="dataTitle">Настройки</h2>
-  <p>После входа коллекция сохраняется в аккаунте автоматически. Здесь — дополнительные способы переноса и восстановления.</p>
-  <details id="tableTools"><summary>Перенести из таблицы</summary>
-    <p>Выбери раздел и файл своей таблицы в формате CSV. Перед заменой записей появится подтверждение.</p>
-    <label for="tableSection">Куда перенести</label>
-    <select id="tableSection"><option value="tableBody">Косметика</option><option value="skFaceTableBody">Уход за лицом</option><option value="skBodyTableBody">Уход за телом</option></select>
-    <label class="file-action">Выбрать таблицу<input id="tableImport" type="file" accept=".csv,text/csv"></label>
-    <p>Шаблоны столбцов: <a href="templates/cosmetics.csv" download>косметика</a>, <a href="templates/skincare.csv" download>уход</a>.</p>
-  </details>
-  <details><summary>Резервная копия</summary>
-    <p>Сохрани отдельный файл на случай восстановления или переноса. Для обычного входа и синхронизации он не нужен.</p>
-    <button id="accountExport" type="button">Сохранить резервную копию</button>
-    <label class="file-action">Восстановить из копии<input id="accountImport" type="file" accept=".json,application/json"></label>
-    <p>Выбери файл, ранее сохранённый кнопкой выше. Перед заменой коллекции появится подтверждение.</p>
-  </details>
+<dialog id="dataDialog" class="utility-dialog settings-dialog" aria-labelledby="dataTitle">
+  <header class="settings-heading">
+    <div><p class="settings-eyebrow">МОЯ КОСМЕТИЧКА</p><h2 id="dataTitle">Настройки</h2></div>
+    <button type="button" id="dataCloseTop" class="settings-close" aria-label="Закрыть настройки">×</button>
+  </header>
+  <div class="settings-sections">
+    <section class="settings-account" aria-labelledby="settingsAccountTitle">
+      <div class="settings-card-heading">
+        <span class="settings-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg></span>
+        <div><h3 id="settingsAccountTitle">Аккаунт</h3><p id="settingsAccountIdentity">Твоя коллекция на разных устройствах</p></div>
+      </div>
+      <p id="settingsAccountDescription">Войди, чтобы сохранять средства в аккаунте и открывать их на другом телефоне или компьютере.</p>
+      <button type="button" id="settingsAccountOpen" class="primary-action">Войти или создать аккаунт</button>
+      <p id="settingsSyncStatus" class="settings-save-note">Без входа записи остаются в этом браузере.</p>
+    </section>
+    <details id="tableTools" class="settings-card">
+      <summary>
+        <span class="settings-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10"/></svg></span>
+        <span class="settings-summary-copy"><strong>Перенести из таблицы</strong><span>Если уже вела учёт своих средств</span></span>
+        <svg class="settings-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+      </summary>
+      <div class="settings-card-body">
+        <p>Выбери раздел, затем загрузи свою таблицу. Перед заменой записей мы попросим подтверждение.</p>
+        <label for="tableSection">В какой раздел перенести?</label>
+        <select id="tableSection"><option value="tableBody">Косметика</option><option value="skFaceTableBody">Уход за лицом</option><option value="skBodyTableBody">Уход за телом</option></select>
+        <label class="settings-file-action">Выбрать таблицу<input class="settings-file-input" id="tableImport" type="file" accept=".csv,text/csv"></label>
+        <p class="settings-template-note">Для переноса нужен файл CSV. Шаблоны: <a href="templates/cosmetics.csv" download>косметика</a> · <a href="templates/skincare.csv" download>уход</a>.</p>
+      </div>
+    </details>
+    <details id="backupTools" class="settings-card">
+      <summary>
+        <span class="settings-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M7 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M12 3v11m-4-4 4 4 4-4"/></svg></span>
+        <span class="settings-summary-copy"><strong>Резервная копия</strong><span>Сохранить отдельно или восстановить записи</span></span>
+        <svg class="settings-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+      </summary>
+      <div class="settings-card-body">
+        <p>Это дополнительная копия в файле. Для обычного входа в аккаунт она не нужна.</p>
+        <div class="settings-backup-section"><h3>Сохранить коллекцию</h3><p id="settingsBackupCount">Пока нет средств для копирования</p><button id="accountExport" type="button">Сохранить копию на устройство</button></div>
+        <div class="settings-backup-section"><h3>Восстановить коллекцию</h3><p>Выбери файл, который раньше сохранила здесь. Он заменит текущую коллекцию только после твоего подтверждения.</p><label class="settings-file-action secondary">Выбрать сохранённую копию<input class="settings-file-input" id="accountImport" type="file" accept=".json,application/json"></label></div>
+      </div>
+    </details>
+  </div>
   <p id="dataMessage" role="status" aria-live="polite"></p>
-  <button id="dataClose" type="button">Закрыть</button>
+  <button id="dataClose" type="button">Готово</button>
 </dialog>
 
 <dialog id="archiveDialog" aria-labelledby="archiveTitle" aria-describedby="archiveProductName archiveStorageNote">
@@ -1800,8 +1827,13 @@ function showPage(name) {
   if(name==='catalog')      cosCat.open('catalog-metrics');
   if(name==='skincare-face') faceCat.open('skincare-face-metrics');
   if(name==='skincare-body') bodyCat.open('skincare-body-metrics');
+  updateScreenChrome();
 }
 
+function updateScreenChrome() {
+  const welcome=currentPage==='analytics' && appCos.length+appFace.length+appBody.length===0;
+  document.querySelector('.account-bar').hidden=welcome;
+}
 function reinitCurrentPage() { showPage(currentPage); }
 
 // ─── BURGER MENU ──────────────────────────────────────────
@@ -1953,8 +1985,9 @@ restoreCollections();
 showPage('analytics');
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
-<script src="product-ui.js"></script>
-<script src="cloud-sync.js?v=password-reset-20261123"></script>
+<script src="product-ui.js?v=settings-20261124"></script>
+<script src="cloud-sync.js?v=settings-20261124"></script>
 </body>
 </html>
+
 

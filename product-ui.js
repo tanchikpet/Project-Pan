@@ -13,12 +13,14 @@
     el('productMessage').textContent = '';
     productDialog.showModal();
   }
-  function openSettings() { settings.showModal(); }
+  function openSettings() { window.PanCloud?.refreshUI?.(); settings.showModal(); }
   document.querySelectorAll('[data-add-product]').forEach(b => b.addEventListener('click', openProduct));
   document.querySelectorAll('[data-open-settings]').forEach(b => b.addEventListener('click', openSettings));
   el('welcomeLogin').addEventListener('click', () => el('accountOpen').click());
   el('productCancel').addEventListener('click', () => productDialog.close());
   el('dataClose').addEventListener('click', () => settings.close());
+  el('dataCloseTop').addEventListener('click', () => settings.close());
+  el('settingsAccountOpen').addEventListener('click', () => { settings.close(); el('accountOpen').click(); });
   el('productForm').addEventListener('submit', event => {
     event.preventDefault();
     if (scope !== window.PanCloud?.scopeToken()) { productDialog.close(); return; }
@@ -53,3 +55,4 @@
   });
   window.PanUI={closeEditor:()=>{ if(productDialog.open) productDialog.close(); }};
 })();
+
