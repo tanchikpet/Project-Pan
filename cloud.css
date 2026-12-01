@@ -47,3 +47,43 @@
 #collectionWelcome[hidden],#analyticsContent[hidden],#welcomeLogin[hidden] { display:none; }
 @media(max-width:600px) { .account-buttons { width:100%; flex-wrap:nowrap; } .account-buttons button:first-child { width:auto; } .account-buttons #accountOpen { flex:1; } .collection-welcome { padding:26px 18px; margin-top:0; } .collection-welcome h2 { font-size:29px; } .welcome-actions { flex-direction:column; } .welcome-actions button { width:100%; } .header { padding-top:24px; padding-bottom:24px; } }
 @media(max-width:600px) { .header { flex-direction:row; justify-content:center; gap:12px; padding:16px 20px; text-align:left; } .header-logo { width:38px; height:38px; } .header-eyebrow { font-size:9px; margin-bottom:4px; } .header h1 { font-size:25px; } .welcome-art { width:220px; margin-bottom:12px; } .welcome-art svg { height:126px; width:190px; } }
+.account-bar[hidden],#welcomeSaveStatus[hidden] { display:none; }
+.welcome-save-status { margin:4px 0 0; font-size:12px; line-height:1.5; color:var(--text-mid); }
+.settings-dialog { width:min(520px,calc(100% - 24px)); padding:0; border-radius:26px; background:#FBF7F4; }
+.settings-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:24px 24px 20px; }
+.settings-dialog .settings-eyebrow { margin:0 0 7px; font-size:9px; letter-spacing:.16em; color:var(--text-dim); }
+.settings-heading h2 { margin:0; font-family:'Playfair Display',serif; font-size:31px; font-weight:400; }
+.settings-dialog .settings-close { display:grid; place-items:center; flex-shrink:0; min-width:44px; height:44px; padding:0; border:0; border-radius:50%; background:#F0E6E2; font-size:27px; color:var(--text-mid); }
+.settings-sections { display:flex; flex-direction:column; gap:14px; padding:0 22px; }
+.settings-account,.settings-dialog details.settings-card { margin:0; border:1px solid #ECDFDA; border-radius:20px; padding:0; background:white; box-shadow:0 3px 14px rgba(64,25,31,.025); }
+.settings-account { padding:20px; }
+.settings-card-heading { display:flex; align-items:center; gap:12px; }
+.settings-dialog h3 { font-size:15px; font-weight:500; margin:0; }
+.settings-icon { width:40px; height:40px; flex:0 0 40px; display:grid; place-items:center; border-radius:13px; color:#A05262; background:#F9EDEF; }
+.settings-icon svg { width:21px; height:21px; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+.settings-dialog #settingsAccountIdentity { font-size:12px; line-height:1.5; margin:4px 0 0; overflow-wrap:anywhere; }
+.settings-dialog #settingsAccountDescription { margin:16px 0; }
+.settings-dialog #settingsAccountOpen { display:block; width:100%; border-radius:13px; }
+.settings-dialog .settings-save-note { font-size:11px; line-height:1.6; margin:12px 0 0; text-align:center; }
+.settings-dialog .settings-card summary { display:flex; align-items:center; gap:12px; padding:18px; list-style:none; }
+.settings-card summary::-webkit-details-marker { display:none; }
+.settings-summary-copy { flex:1; min-width:0; display:flex; flex-direction:column; gap:5px; }
+.settings-summary-copy strong { font-size:14px; font-weight:500; }
+.settings-summary-copy > span { font-size:11px; line-height:1.5; color:var(--text-mid); font-weight:300; }
+.settings-chevron { width:16px; height:16px; flex:0 0 16px; stroke:#AA8F94; stroke-width:1.5; transition:transform .15s; }
+.settings-card[open] .settings-chevron { transform:rotate(90deg); }
+.settings-card-body { padding:0 18px 18px; border-top:1px solid var(--border); }
+.settings-card-body > p:first-child { margin-top:16px; }
+.settings-dialog .settings-file-action { position:relative; display:flex; align-items:center; justify-content:center; width:100%; min-height:46px; padding:12px; margin:16px 0 4px; border:1px solid var(--accent); border-radius:12px; color:var(--accent); font-size:13px; font-weight:400; cursor:pointer; text-align:center; }
+#dataDialog .settings-file-input { position:absolute; width:1px; height:1px; padding:0; margin:0; opacity:0; overflow:hidden; clip-path:inset(50%); }
+.settings-file-action:focus-within { outline:3px solid var(--accent); outline-offset:3px; }
+.settings-dialog .settings-template-note { margin:12px 0 0; font-size:11px; }
+.settings-template-note a { color:var(--accent); text-underline-offset:3px; }
+.settings-backup-section { margin:18px 0 0; padding-top:16px; border-top:1px solid var(--border); }
+.settings-backup-section button { width:100%; }
+.settings-backup-section button:disabled { color:var(--text-mid); background:#F5F0ED; border-color:#E9DFDA; cursor:default; }
+.settings-dialog #dataMessage { margin:0 22px; }
+.settings-dialog #dataMessage:not(:empty) { padding-top:14px; }
+.settings-dialog #dataClose { margin:20px 22px 22px; width:calc(100% - 44px); background:transparent; border-color:#DDCBC7; }
+@media(max-width:380px) { .settings-sections { padding:0 14px; } .settings-heading { padding:20px 18px; } .settings-dialog .settings-card summary { padding:16px 13px; gap:9px; } .settings-account { padding:16px; } }
+

@@ -59,12 +59,27 @@
     [appCos, appFace, appBody] = GROUPS.map(k => revive(groups[k]));
     reinitCurrentPage();
   }
-  function status(text) { el('syncStatus').textContent = text; }
+  function status(text) {
+    el('syncStatus').textContent = text;
+    el('welcomeSaveStatus').textContent = text;
+    el('settingsSyncStatus').textContent = user ? text : 'Без входа записи остаются в этом браузере.';
+  }
   function render() {
     el('accountIdentity').textContent = user ? user.email || 'Мой аккаунт' : 'Без аккаунта';
     el('accountOpen').textContent = user ? 'Мой аккаунт' : 'Войти / Зарегистрироваться';
     el('accountTitle').textContent = user ? 'Мой аккаунт' : 'Войти в косметичку';
-    el('welcomeLogin').hidden = !!user;
+    el('welcomeLogin').hidden = false;
+    el('welcomeLogin').textContent = user ? 'Мой аккаунт' : 'Уже есть аккаунт? Войти';
+    el('welcomeSaveStatus').hidden = !user;
+    el('welcomeSaveStatus').textContent = el('syncStatus').textContent;
+    el('settingsAccountIdentity').textContent = user ? user.email || 'Мой аккаунт' : 'Твоя коллекция на разных устройствах';
+    el('settingsAccountDescription').textContent = user ? 'Здесь можно проверить синхронизацию или управлять своим аккаунтом.' : 'Войди, чтобы сохранять средства в аккаунте и открывать их на другом телефоне или компьютере.';
+    el('settingsAccountOpen').textContent = user ? 'Открыть мой аккаунт' : 'Войти или создать аккаунт';
+    el('settingsSyncStatus').textContent = user ? el('syncStatus').textContent : 'Без входа записи остаются в этом браузере.';
+    const count=total(state.groups);
+    el('settingsBackupCount').textContent = count ? 'Записей в копии: '+count : 'Пока нет средств для копирования';
+    el('accountExport').disabled = count === 0;
+    updateScreenChrome();
     el('accountForm').hidden = !!user || recovery;
     el('accountSignedIn').hidden = !user || recovery;
     el('newPasswordForm').hidden = !recovery;
@@ -326,7 +341,7 @@
     if (event.key === cacheKey()) status('Коллекция изменена в другой вкладке · обнови страницу');
   });
   setInterval(() => { if (!document.hidden) sync(); }, 30000);
-  window.PanCloud = {write, sync, scopeToken:()=>epoch};
+  window.PanCloud = {write, sync, scopeToken:()=>epoch, refreshUI:render};
   async function init() {
     try {
       // Migrate an actual saved collection, never the original author's embedded demo.
@@ -351,4 +366,5 @@
   }
   init();
 })();
+
 

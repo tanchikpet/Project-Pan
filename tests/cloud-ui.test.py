@@ -53,10 +53,11 @@ def route(r):
 def setup(browser,user=None):
  context=browser.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True)
  if user:context.add_init_script("localStorage.setItem('test-session',JSON.stringify({user:{id:"+json.dumps(user)+",email:"+json.dumps(user.lower()+'@test.test')+"}}))")
- context.route('**/*',route);page=context.new_page();page.on('pageerror',lambda e:errors.append(str(e)));page.goto('https://pan.test/');page.wait_for_function('window.PanCloud !== undefined');return context,page
+ context.route('**/*',route);page=context.new_page();page.set_default_timeout(8000);page.on('pageerror',lambda e:errors.append(str(e)));page.goto('https://pan.test/');page.wait_for_function('window.PanCloud !== undefined');return context,page
 
 def open_account(p):
- if not p.locator('#accountDialog').is_visible():p.locator('#accountOpen').click()
+ if not p.locator('#accountDialog').is_visible():
+  p.locator('#accountOpen' if p.locator('#accountOpen').is_visible() else '#welcomeLogin').click()
 
 def login(p,email):
  open_account(p);p.locator('#accountEmail').fill(email);p.locator('#accountPassword').fill('password123');p.locator('#accountSignIn').click();p.wait_for_function('document.getElementById("accountSignedIn").hidden===false')
@@ -72,7 +73,30 @@ with sync_playwright() as pw:
  assert not p1.locator('#analyticsContent').is_visible()
  assert p1.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
  assert p1.locator('#collectionWelcome [data-add-product]').bounding_box()['y']+p1.locator('#collectionWelcome [data-add-product]').bounding_box()['height'] <= 844
- p1.screenshot(path='/workspace/project-pan/tests/welcome-mobile.png',full_page=True)
+ assert not p1.locator('.account-bar').is_visible()
+ assert p1.locator('#welcomeLogin').is_visible()
+ assert p1.locator('#collectionWelcome [data-open-settings]').count()==1
+ for page_name in ['catalog','skincare-face','skincare-body']:
+  p1.evaluate(f"showPage('{page_name}')")
+  assert p1.locator('#accountOpen').is_visible()
+  assert p1.locator('.account-bar [data-open-settings]').is_visible()
+ p1.evaluate("showPage('analytics')")
+ assert not p1.locator('.account-bar').is_visible()
+ p1.screenshot(path=str(ROOT/'tests'/'welcome-mobile.png'),full_page=True)
+ p1.locator('#collectionWelcome [data-open-settings]').click()
+ assert p1.locator('#settingsAccountOpen').inner_text()=='Войти или создать аккаунт'
+ assert p1.locator('#accountExport').is_disabled()
+ p1.screenshot(path=str(ROOT/'tests'/'settings-mobile.png'),full_page=True)
+ summary=p1.locator('#tableTools summary');summary.focus();summary.press('Enter')
+ assert p1.locator('#tableTools').get_attribute('open') is not None
+ summary.press('Enter')
+ p1.locator('#settingsAccountOpen').click()
+ assert not p1.locator('#dataDialog').is_visible()
+ assert p1.locator('#accountDialog').is_visible()
+ close_account(p1)
+ p1.locator('#collectionWelcome [data-open-settings]').click()
+ p1.locator('#dataCloseTop').click()
+ assert not p1.locator('#dataDialog').is_visible()
  open_account(p1)
  assert p1.locator('#accountDialog #accountImport').count()==0
  assert p1.locator('#accountDialog #accountExport').count()==0
@@ -89,8 +113,16 @@ with sync_playwright() as pw:
  assert not p1.locator('#collectionWelcome').is_visible()
  assert p1.locator('#analyticsContent').is_visible()
  assert p1.locator('#metrics-row .metric-value').first.inner_text()=='1'
+ assert p1.locator('.account-bar').is_visible()
  p1.reload();p1.wait_for_function('appFace.length===1')
  p1.locator('.account-bar [data-open-settings]').click()
+ assert p1.locator('#settingsBackupCount').text_content()=='Записей в копии: 1', p1.locator('#settingsBackupCount').text_content()
+ p1.locator('#backupTools summary').click()
+ with p1.expect_download() as download:
+  p1.locator('#accountExport').click()
+ exported=json.loads(Path(download.value.path()).read_text())
+ assert len(exported['groups']['skFaceTableBody'])==1
+ p1.locator('#backupTools summary').click()
  p1.on('dialog',lambda d:d.accept())
  p1.locator('#tableTools summary').click()
  p1.locator('#tableSection').select_option('skBodyTableBody')
@@ -105,6 +137,11 @@ with sync_playwright() as pw:
  p1.locator('[data-category-handler]').filter(has_text="Тени").click()
  assert p1.locator('.prod-item').count()==1
  login(p1,'a@test.test');p1.wait_for_function('appCos.length===0')
+ p1.evaluate("showPage('analytics')")
+ assert not p1.locator('.account-bar').is_visible()
+ assert p1.locator('#welcomeLogin').inner_text()=='Мой аккаунт'
+ assert p1.locator('#welcomeSaveStatus').get_attribute('hidden') is None
+ p1.evaluate("showPage('catalog')")
  assert p1.locator('#accountMigrate').is_visible()
  p1.locator('#accountMigrate').click();p1.wait_for_function('document.getElementById("syncStatus").textContent.includes("Синхронизировано")')
  assert cloud['A']['groups']['tableBody'][0]['name']=='Моя палетка'
@@ -135,6 +172,15 @@ with sync_playwright() as pw:
  assert not p3.evaluate("JSON.parse(localStorage.getItem('project-pan.user.v2.A')).dirty")
  # Recovery screen follows SDK PASSWORD_RECOVERY event.
  p3.evaluate('__recover()');p3.wait_for_function('document.getElementById("newPasswordForm").hidden===false')
+ desktop=browser.new_context(viewport={'width':1280,'height':900})
+ desktop.route('**/*',route)
+ dp=desktop.new_page();dp.on('pageerror',lambda e:errors.append(str(e)));dp.goto('https://pan.test/');dp.wait_for_timeout(150)
+ assert not dp.locator('.account-bar').is_visible()
+ dp.locator('#collectionWelcome [data-open-settings]').click()
+ assert dp.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+ dp.screenshot(path=str(ROOT/'tests'/'settings-desktop.png'),full_page=True)
+ desktop.close()
  assert not errors,errors
- print('PASS: welcome instead of empty charts, manual care product and persistence, aggregate totals, clean login, settings-only backups; empty new users, guest JSON import, safe names/category filters, explicit migration, two-device archive sync, offline conflict, namespace isolation, lost-response recovery, password recovery; no JS runtime errors. SDK/network mocked; SQL tested separately.')
+ print('PASS: welcome-only bottom account/settings, top controls on other pages, signed-in empty home access, settings keyboard navigation, account handoff, real backup download, mobile/desktop layout; welcome instead of empty charts, manual care product and persistence, aggregate totals, clean login, settings-only backups; empty new users, guest JSON import, safe names/category filters, explicit migration, two-device archive sync, offline conflict, namespace isolation, lost-response recovery, password recovery; no JS runtime errors. SDK/network mocked; SQL tested separately.')
  browser.close()
+
